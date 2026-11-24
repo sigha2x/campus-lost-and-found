@@ -117,3 +117,17 @@ buttp:hover {
     width: 90%;
   }
 }
+
+.report-button {
+  display: inline-block;
+  background-color: #1877d2;
+  color: white;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 5px;
+  margin-top: 15px;
+}
+
+.report-button:hover {
+  background-color: #123da5;
+}
