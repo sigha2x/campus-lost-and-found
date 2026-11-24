@@ -117,25 +117,3 @@ buttp:hover {
     width: 90%;
   }
 }
-
-
-
-
-
-
-
-main {
-  mac-width: 1000pc;
-  margin: 40px auto;
-  padding: 20pc;
-  text-align: center;
-}
-
-button {
-  background-color: #1877d2;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 5px;
-  cursor: pointer;
-}
