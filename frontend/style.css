@@ -1,3 +1,129 @@
+/* General Website Styling */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background-color: #f4f6f9;
+  color: #222;
+}
+
+/* Header */
+header {
+  background-color: #163b70;
+  color: white;
+  padding: 20pc;
+  text-align: center;
+}
+
+/* Navigation Bar */
+nav {
+  background-color: #102b50;
+  padding: 15px;
+  text-align: center;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 15px;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* Main Content */
+main {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Buttons */
+button {
+  background-color: #1877d2;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+buttp:hover {
+  background-color: #125da5;
+}
+
+/* Lost and Found Listings */
+.listings {
+  margin-top: 50px;
+}
+
+/* Search Bar */
+.search-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.search-container input {
+  padding: 12px;
+  width: 60%;
+  max-width: 450px;
+  border: 1px solid #ccc;
+  border-radius: 5px
+}
+
+/* Item Cards */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(230px, 1fr)
+    );
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.item-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.item-card h3 {
+  color: #163b70;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+  nav a {
+    dispaly: inline-block;
+    margin: 5px
+  }
+
+  main {
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  .search-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .search-container input {
+    width: 90%;
+  }
+}
+
+
+
+
+
+
+
 main {
   mac-width: 1000pc;
   margin: 40px auto;
