@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Item | Campus Lost &amp; Found</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <span class="site-name">Campus Lost &amp; Found</span>
+        <a href="index.html">Home</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Report an item</h1>
+      <p class="intro">Tell us what you lost or found on campus.</p>
+
+      <form id="report-form" class="card" method="post" enctype="multipart/form-data">
+        <div class="fields">
+          <fieldset class="full-width">
+            <legend>Report type</legend>
+            <div class="choices">
+              <label class="choice">
+                <input type="radio" name="report_type" value="lost" required>
+                Lost item
+              </label>
+              <label class="choice">
+                <input type="radio" name="report_type" value="found" required>
+                Found item
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="item-name">Item name</label>
+            <input id="item-name" name="item_name" type="text" maxlength="100"
+              placeholder="e.g. Blue water bottle" required>
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+              <option value="" selected disabled>Choose a category</option>
+              <option value="bags">Bags</option>
+              <option value="books">Books and supplies</option>
+              <option value="clothing">Clothing and accessories</option>
+              <option value="electronics">Electronics</option>
+              <option value="keys">Keys</option>
+              <option value="wallets">Wallets and IDs</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="location">Campus location</label>
+            <input id="location" name="location" type="text" maxlength="150"
+              placeholder="e.g. Library, second floor" required>
+          </div>
+
+          <div class="field">
+            <label id="date-label" for="item-date">Date lost or found</label>
+            <input id="item-date" name="item_date" type="date" aria-describedby="date-hint" required>
+            <p class="hint" id="date-hint">An approximate date is fine.</p>
+          </div>
+
+          <div class="field full-width">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" maxlength="1000"
+              placeholder="Share the color, brand, or a detail that helps identify the item."
+              required></textarea>
+          </div>
+
+          <div class="field full-width">
+            <label for="photo">Photo <span class="optional">(optional)</span></label>
+            <input id="photo" name="photo" type="file" accept="image/*">
+          </div>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>
