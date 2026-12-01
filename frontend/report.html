@@ -20,32 +20,32 @@
       text-align: left;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
-    
+
     #report-form .fields,
     #report-form .choices {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
     }
-    
+
     #report-form .full-width {
       grid-column: 1 / -1;
     }
-    
+
     #report-form fieldset {
       min-width: 0;
       margin: 0;
       padding: 0;
       border: 0;
     }
-    
+
     #report-form legend,
     #report-form .field > label {
       display: block;
       margin-bottom: 0.4rem;
       font-weight: bold;
     }
-    
+
     #report-form .choice {
       display: flex;
       align-items: center;
@@ -55,12 +55,12 @@
       border-radius: 5px;
       cursor: pointer;
     }
-    
+
     #report-form input[type="radio"] {
       margin: 0;
       accent-color: #163b70;
     }
-    
+
     #report-form :is(input[type="text"], input[type="date"], input[type="file"], select, textarea) {
       box-sizing: border-box;
       display: block;
@@ -74,45 +74,45 @@
       color: #222;
       font: inherit;
     }
-    
+
     #report-form textarea {
       min-height: 6rem;
       resize: vertical;
     }
-    
+
     #report-form .hint,
     #report-form .optional {
       color: #526479;
       font-size: 0.875rem;
       font-weight: normal;
     }
-    
+
     #report-form .hint {
       margin: 0.4rem 0 0;
     }
-    
+
     #report-form > button,
     #report-form .form-actions {
       margin-top: 1.25rem;
     }
-    
+
     #report-form :focus-visible,
     #report-preview :focus-visible {
       outline: 3px solid #1877d2;
       outline-offset: 3px;
     }
-    
+
     #report-preview dt {
       margin-top: 0.75rem;
       font-weight: bold;
     }
-    
+
     #report-preview dd {
       margin: 0.15rem 0 0;
       overflow-wrap: anywhere;
       white-space: pre-wrap;
     }
-    
+
     #report-preview img:not([hidden]) {
       display: block;
       max-width: 100%;
@@ -120,14 +120,13 @@
       margin-top: 0.6rem;
       border-radius: 5px;
     }
-    
+
     @media (max-width: 600px) {
       #report-form .fields {
         grid-template-columns: minmax(0, 1fr);
       }
     }
     </style>
-    
   </head>
   <body>
     <header class="site-header">
@@ -202,10 +201,116 @@
           </div>
         </div>
 
-        <button type="submit" class="submite-btn">
-          Submit report
-        </button>
+        <div class="form-actions">
+          <button id="preview-button" type="submit" disabled>Preview report</button>
+        </div>
+        <noscript><p class="hint">Enable JavaScript to preview your report.</p></noscript>
       </form>
+
+      <section id="report-preview" class="card preview" aria-labelledby="preview-title" hidden>
+        <h2 id="preview-title" tabindex="-1">Report preview</h2>
+        <dl>
+          <dt>Report type</dt><dd id="preview-type"></dd>
+          <dt>Item name</dt><dd id="preview-name"></dd>
+          <dt>Category</dt><dd id="preview-category"></dd>
+          <dt>Campus location</dt><dd id="preview-location"></dd>
+          <dt id="preview-date-label"></dt><dd id="preview-date"></dd>
+          <dt>Description</dt><dd id="preview-description"></dd>
+          <dt id="preview-photo-label" hidden>Photo</dt>
+          <dd id="preview-photo" hidden>
+            <span id="preview-photo-name"></span>
+            <img id="preview-image" alt="Attached item photo" hidden>
+          </dd>
+        </dl>
+        <button id="edit-report" type="button">Edit report</button>
+      </section>
     </main>
+
+    <script>
+      const form = document.getElementById("report-form");
+      const preview = document.getElementById("report-preview");
+      const previewButton = document.getElementById("preview-button");
+      const dateLabel = document.getElementById("date-label");
+      const itemDate = form.elements.namedItem("item_date");
+      const category = form.elements.namedItem("category");
+      const photo = form.elements.namedItem("photo");
+      const previewPhoto = document.getElementById("preview-photo");
+      const previewPhotoLabel = document.getElementById("preview-photo-label");
+      const previewImage = document.getElementById("preview-image");
+      const textFields = ["item_name", "location", "description"].map(
+        (name) => form.elements.namedItem(name)
+      );
+
+      const today = new Date();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      itemDate.max = `${today.getFullYear()}-${month}-${day}`;
+
+      for (const radio of form.querySelectorAll('input[name="report_type"]')) {
+        radio.addEventListener("change", () => {
+          dateLabel.textContent = radio.value === "lost" ? "Date lost" : "Date found";
+        });
+      }
+
+      photo.addEventListener("change", () => {
+        const file = photo.files[0];
+        const invalid = file && (!file.size || (file.type && !file.type.startsWith("image/")));
+        photo.setCustomValidity(invalid ? "Choose a non-empty image file." : "");
+      });
+
+      previewImage.addEventListener("error", () => {
+        previewImage.hidden = true;
+      });
+
+      // Preview reports locally until a submission endpoint is available.
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        for (const field of textFields) {
+          field.value = field.value.trim();
+        }
+        if (!form.reportValidity()) return;
+
+        const values = new FormData(form);
+        document.getElementById("preview-type").textContent =
+          values.get("report_type") === "lost" ? "Lost item" : "Found item";
+        document.getElementById("preview-name").textContent = values.get("item_name");
+        document.getElementById("preview-category").textContent = category.selectedOptions[0].text;
+        document.getElementById("preview-location").textContent = values.get("location");
+        document.getElementById("preview-date-label").textContent = dateLabel.textContent;
+        document.getElementById("preview-date").textContent =
+          new Date(`${values.get("item_date")}T00:00:00`).toLocaleDateString(
+            undefined,
+            { year: "numeric", month: "long", day: "numeric" }
+          );
+        document.getElementById("preview-description").textContent = values.get("description");
+
+        const file = photo.files[0];
+        previewPhotoLabel.hidden = !file;
+        previewPhoto.hidden = !file;
+        if (file) {
+          document.getElementById("preview-photo-name").textContent = file.name;
+          previewImage.hidden = false;
+          previewImage.src = URL.createObjectURL(file);
+        }
+
+        form.hidden = true;
+        preview.hidden = false;
+        document.getElementById("preview-title").focus();
+      });
+
+      document.getElementById("edit-report").addEventListener("click", () => {
+        if (previewImage.hasAttribute("src")) {
+          URL.revokeObjectURL(previewImage.src);
+          previewImage.removeAttribute("src");
+          previewImage.hidden = true;
+        }
+        preview.hidden = true;
+        form.hidden = false;
+        form.querySelector('input[name="report_type"]:checked').focus();
+      });
+
+      previewButton.disabled = false;
+    </script>
   </body>
 </html>
