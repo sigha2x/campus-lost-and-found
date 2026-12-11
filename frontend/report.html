@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Report an Item | Campus Lost &amp; Found</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
     /* Report form and preview */
     #report-form,
@@ -132,7 +132,7 @@
     <header class="site-header">
       <nav aria-label="Main navigation">
         <span class="site-name">Campus Lost &amp; Found</span>
-        <a href="index.html">Home</a>
+        <a href="{{ url_for('home') }}">Home</a>
       </nav>
     </header>
 
@@ -165,22 +165,31 @@
           <div class="field">
             <label for="category">Category</label>
             <select id="category" name="category" required>
-              <option value="" selected disabled>Choose a category</option>
-              <option value="bags">Bags</option>
-              <option value="books">Books and supplies</option>
-              <option value="clothing">Clothing and accessories</option>
-              <option value="electronics">Electronics</option>
-              <option value="keys">Keys</option>
-              <option value="wallets">Wallets and IDs</option>
-              <option value="other">Other</option>
+              <option value="" selected disabled>
+                Choose a category
+              </option>
+
+              {% for category in categories %}
+              <option value="{{ category[0] }}">
+                {{ category[1] }}
+              </option>
+              {% endfor %}
             </select>
           </div>
 
           <div class="field">
             <label for="location">Campus location</label>
-            <input id="location" name="location" type="text" maxlength="150"
-              placeholder="e.g. Library, second floor" required>
-          </div>
+            <select id="location" name="location" required>
+              <option value="" selected disabled>
+                Choose a campus location
+              </option>
+
+            {% for location in locations %}
+            <option value="{{ location[0] }}">
+              {{ location[1] }}
+            </option>
+            {% endfor %}
+          </select>
 
           <div class="field">
             <label id="date-label" for="item-date">Date lost or found</label>
@@ -204,7 +213,10 @@
         <div class="form-actions">
           <button id="preview-button" type="submit" disabled>Preview report</button>
         </div>
-        <noscript><p class="hint">Enable JavaScript to preview your report.</p></noscript>
+
+        <noscript>
+          <p class="hint">Enable JavaScript to preview your report.</p>
+        </noscript>
       </form>
 
       <section id="report-preview" class="card preview" aria-labelledby="preview-title" hidden>
@@ -223,6 +235,7 @@
           </dd>
         </dl>
         <button id="edit-report" type="button">Edit report</button>
+        <button id="submit-report" type="button">Submit Report</button>
       </section>
     </main>
 
@@ -237,7 +250,7 @@
       const previewPhoto = document.getElementById("preview-photo");
       const previewPhotoLabel = document.getElementById("preview-photo-label");
       const previewImage = document.getElementById("preview-image");
-      const textFields = ["item_name", "location", "description"].map(
+      const textFields = ["item_name", "description"].map(
         (name) => form.elements.namedItem(name)
       );
 
@@ -276,7 +289,7 @@
           values.get("report_type") === "lost" ? "Lost item" : "Found item";
         document.getElementById("preview-name").textContent = values.get("item_name");
         document.getElementById("preview-category").textContent = category.selectedOptions[0].text;
-        document.getElementById("preview-location").textContent = values.get("location");
+        document.getElementById("preview-location").textContent = form.elements.namedItem("location").selectedOptions[0].text;
         document.getElementById("preview-date-label").textContent = dateLabel.textContent;
         document.getElementById("preview-date").textContent =
           new Date(`${values.get("item_date")}T00:00:00`).toLocaleDateString(
@@ -294,6 +307,7 @@
           previewImage.src = URL.createObjectURL(file);
         }
 
+        form.after(preview);
         form.hidden = true;
         preview.hidden = false;
         document.getElementById("preview-title").focus();
@@ -309,7 +323,15 @@
         form.hidden = false;
         form.querySelector('input[name="report_type"]:checked').focus();
       });
+      
+      document.getElementById("submit-report")
+        .addEventListener("click", () => {
+          if(form.reportValidity()) {
+            form.submit();
+          }
+        });
 
+        
       previewButton.disabled = false;
     </script>
   </body>

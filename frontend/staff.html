@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f2f5f8;
+            color: #333;
+        }
+
+        header {
+            background-color: #173b62;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #173b62;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            background-color: #173b62;
+        }
+
+        .approve {
+            background-color: #218838;
+        }
+
+        .reject, .logout {
+            background-color: #c0392b;
+        }
+
+        .claim-card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Campus Lost and Found - Staff</h1>
+
+        <form action="/logout" method="POST">
+            <button class="logout">Logout</button>
+        </form>
+    </header>
+
+    <main>
+
+        <h2>Welcome, Staff Member</h2>
+
+        <p>Manage and review student claim requests.</p>
+
+        <p id="message" role="status"></p>
+
+        <section>
+            <h2>Pending Claims</h2>
+            <div id="claimsContainer"></div>
+        </section>
+
+        <section>
+            <h2>Reviewed Claims</h2>
+            <div id="reviewedContainer"></div>
+        </section>
+
+    </main>
+
+    <script>
+        async function loadClaims() {
+            try {
+                const response = await fetch("/api/claims");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load claims.");
+                }
+
+                const claims = await response.json();
+
+                const pending = document.getElementById("claimsContainer");
+                const reviewed = document.getElementById("reviewedContainer");
+
+                pending.replaceChildren();
+                reviewed.replaceChildren();
+
+                claims.forEach(claim => {
+                    const card = document.createElement("div");
+                    card.className = "claim-card";
+
+                    const title = document.createElement("h3");
+                    title.textContent = claim.item_name;
+
+                    const student = document.createElement("p");
+                    student.textContent = "Student: " + claim.student;
+
+                    const message = document.createElement("p");
+                    message.textContent = "Message: " + claim.message;
+
+                    const status = document.createElement("p");
+                    status.textContent = "Status: " + claim.status;
+
+                    card.append(title, student, message, status);
+
+                    if (claim.status === "Pending") {
+                        const approve = document.createElement("button");
+                        approve.textContent = "Approve";
+                        approve.className = "approve";
+                        approve.onclick = () => reviewClaim(claim.id, "Approved");
+
+                        const reject = document.createElement("button");
+                        reject.textContent = "Reject";
+                        reject.className = "reject";
+                        reject.style.marginLeft = "10px";
+                        reject.onclick = () => reviewClaim(claim.id, "Rejected");
+
+                        card.append(approve, reject);
+                        pending.appendChild(card);
+                    } else {
+                        reviewed.appendChild(card);
+                    }
+                });
+
+            } catch (error) {
+                document.getElementById("message").textContent =
+                    error.message;
+            }
+        }
+
+        async function reviewClaim(claimId, status) {
+            if (!confirm("Confirm this decision?")) {
+                return;
+            }
+
+             try {
+                const response = await fetch("/api/claims/" + claimId, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ status: status })
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to update claim.");
+        }
+
+        document.getElementById("message").textContent =
+            "Claim " + status.toLowerCase() + " successfully.";
+
+        await loadClaims();
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            error.message;
+    }
+}
+        loadClaims();
+    </script>
+</body>
+</html>
